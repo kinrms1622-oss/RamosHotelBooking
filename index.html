@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hotel Room Booking System</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f9;
+            margin: 30px auto;
+            max-width: 500px;
+            padding: 20px;
+        }
+        .booking-card {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        h2 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 20px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        textarea {
+            resize: vertical;
+            height: 80px;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        #statusMessage {
+            margin-top: 15px;
+            text-align: center;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="booking-card">
+    <h2>Hotel Room Booking</h2>
+    <form id="bookingForm">
+        <div class="form-group">
+            <label for="guestName">Full Name:</label>
+            <input type="text" id="guestName" required placeholder="Enter guest full name">
+        </div>
+
+        <div class="form-group">
+            <label for="roomType">Room Type:</label>
+            <select id="roomType" required>
+                <option value="">-- Select a Room --</option>
+                <option value="Standard Single">Standard Single Room</option>
+                <option value="Deluxe Double">Deluxe Double Room</option>
+                <option value="Executive Suite">Executive Suite</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="checkIn">Check-In Date:</label>
+            <input type="date" id="checkIn" required>
+        </div>
+
+        <div class="form-group">
+            <label for="checkOut">Check-Out Date:</label>
+            <input type="date" id="checkOut" required>
+        </div>
+
+        <div class="form-group">
+            <label for="specialRequests">Special Requests:</label>
+            <textarea id="specialRequests" placeholder="Any specific requirements (dietary, extra bed, upper floor, etc.)"></textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="paymentMethod">Preferred Payment:</label>
+            <select id="paymentMethod" required>
+                <option value="">-- Select Option --</option>
+                <option value="Credit Card">Credit Card</option>
+                <option value="Cash at Counter">Cash at Counter</option>
+                <option value="E-Wallet">E-Wallet</option>
+            </select>
+        </div>
+
+        <button type="submit">Book Now</button>
+    </form>
+    
+    <div id="statusMessage"></div>
+</div>
+
+<script>
+    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyUxpkDhAc8g9-EDeXDDtYVEry9mUTvRNXxxbxqeIUfZtZBTyqJfp8yDYUqfItFMQ02/exec";
+
+    document.getElementById('bookingForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const statusDiv = document.getElementById('statusMessage');
+        statusDiv.style.color = "blue";
+        statusDiv.textContent = "Processing your reservation...";
+
+        const formData = {
+            guestName: document.getElementById('guestName').value,
+            roomType: document.getElementById('roomType').value,
+            checkIn: document.getElementById('checkIn').value,
+            checkOut: document.getElementById('checkOut').value,
+            specialRequests: document.getElementById('specialRequests').value || "None",
+            paymentMethod: document.getElementById('paymentMethod').value
+        };
+
+        if(WEB_APP_URL && !WEB_APP_URL.includes("YOUR_DEPLOYED_APPS_SCRIPT_URL_HERE")) {
+            fetch(WEB_APP_URL, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(formData)
+            })
+            .then(() => {
+                statusDiv.style.color = "green";
+                statusDiv.textContent = "Success! Booking saved to sheet.";
+                document.getElementById('bookingForm').reset();
+            })
+            .catch(error => {
+                statusDiv.style.color = "red";
+                statusDiv.textContent = "Error submitting reservation.";
+                console.error('Error:', error);
+            });
+        } else {
+            statusDiv.style.color = "orange";
+            statusDiv.textContent = "Error: Please update the WEB_APP_URL variable inside the script.";
+        }
+    });
+</script>
+
+</body>
+</html>
